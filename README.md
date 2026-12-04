@@ -79,7 +79,10 @@ Documented honestly in [THREAT_MODEL.md](THREAT_MODEL.md). The main ones:
 
 ## What I learned
 
-- [Tulis 3-4 poin dengan kata-katamu sendiri. Contoh topik: kenapa salt dan pepper berbeda fungsinya, kenapa TOTP butuh replay protection, apa trade-off lockout.]
+- **Why slow hashing matters:** Fast hashes like SHA-256 are great for checking data integrity, but terrible for passwords because attackers can guess millions per second. Using `scrypt` with a unique per-user `salt` and an optional server-side `pepper` makes offline cracking way more expensive.
+- **How TOTP works under the hood:** Implementing RFC 6238 from scratch showed me how a shared Base32 secret and 30-second time steps generate matching 6-digit codes offline—and why tracking `last_step` (replay protection) plus encrypting the secret at rest are essential.
+- **Race conditions and lockout trade-offs:** Updating failure counters atomically in SQL (`failed_attempts + 1`) prevents concurrent login attempts from slipping past the limit, though account lockout still carries a Denial-of-Service trade-off if abused on a known username.
+- **Security is about trade-offs, not magic:** Returning identical responses and timing for unknown users vs. wrong passwords stops basic user enumeration, while writing a threat model forced me to be honest about what this module still does not solve.
 
 ## References
 
